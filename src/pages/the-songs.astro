@@ -8,6 +8,15 @@ import SocialMeta from '../components/SocialMeta.astro';
 
 export const prerender = false;
 
+// Saved artwork links whose sites block other websites, mapped to copies kept in this repo.
+const localArtwork: Record<string, string> = {
+    'https://p1.hiclipart.com/preview/92/490/328/graphy-logo-kings-of-leon-recreation-vehicle-text-black-and-white-line-number-png-clipart.jpg':
+        '/images/artists/kings-of-leon.webp',
+    'https://e7.pngegg.com/pngimages/63/298/png-clipart-lit-atomic-album-the-view-from-the-bottom-song-miserable-angle-album-thumbnail.png':
+        '/images/artists/lit.webp'
+};
+const artworkFor = (imageUrl?: string) => (imageUrl ? (localArtwork[imageUrl] ?? imageUrl) : undefined);
+
 const artists = (await getCoveredArtists()).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 const songCount = artists.reduce((total, artist) => total + artist.songs.length, 0);
 ---
@@ -52,7 +61,7 @@ const songCount = artists.reduce((total, artist) => total + artist.songs.length,
                         {
                             artists.map((artist) => (
                                 <article class="m5-artist-tile" data-artist={artist.name}>
-                                    <div class="m5-artist-image" aria-hidden="true">{artist.imageUrl && <img src={artist.imageUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />}</div>
+                                    <div class="m5-artist-image" aria-hidden="true">{artist.imageUrl && <img src={artworkFor(artist.imageUrl)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />}</div>
                                     <div class="m5-artist-copy">
                                         <h2>{artist.name}</h2>
                                         <ul class="m5-artist-songs">
