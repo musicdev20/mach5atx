@@ -3,6 +3,7 @@ import '../styles/globals.css';
 import Mach5Header from '../components/Mach5Header.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { ClientRouter } from 'astro:transitions';
+import SocialMeta from '../components/SocialMeta.astro';
 ---
 
 <!doctype html>
@@ -19,6 +20,7 @@ import { ClientRouter } from 'astro:transitions';
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="shortcut icon" href="/favicon-32.png" />
+        <SocialMeta title="Book MACH 5" description="Book MACH 5 for clubs, private parties, corporate events and festivals in Austin and Central Texas." path="/book-us/" />
         <ClientRouter />
     </head>
     <body class="m5-book-body">

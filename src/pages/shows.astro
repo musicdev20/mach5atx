@@ -4,6 +4,7 @@ import Mach5Header from '../components/Mach5Header.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { getUpcomingShows } from '../lib/shows';
 import { ClientRouter } from 'astro:transitions';
+import SocialMeta from '../components/SocialMeta.astro';
 
 export const prerender = false;
 
@@ -33,6 +34,7 @@ const fallbackVenueLogo = '/images/logos/m5logo2.webp';
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="shortcut icon" href="/favicon-32.png" />
+        <SocialMeta title="MACH 5 | Upcoming Shows" description="See where MACH 5 is playing next around Austin and Central Texas." path="/shows" />
         <ClientRouter />
     </head>
     <body class="m5-shows-body">
@@ -172,6 +174,8 @@ const fallbackVenueLogo = '/images/logos/m5logo2.webp';
         grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
         gap: 1rem;
         align-items: start;
+        /* The script holds the tapped show in place; browser scroll anchoring would shift it twice. */
+        overflow-anchor: none;
     }
     .m5-shows-list-wrap,
     .m5-shows-detail {
@@ -383,8 +387,8 @@ const fallbackVenueLogo = '/images/logos/m5logo2.webp';
         .m5-shows-grid {
             grid-template-columns: 1fr;
         }
-        .m5-shows-detail {
-            order: -1;
+        .m5-shows-list .m5-shows-detail {
+            border-color: rgb(255 78 86 / 55%);
         }
     }
     @media (max-width: 860px) {
@@ -423,6 +427,8 @@ const fallbackVenueLogo = '/images/logos/m5logo2.webp';
     (() => {
         const dataNode = document.getElementById('showsData');
         const listNode = document.getElementById('showsList');
+        const detailPanel = document.querySelector('.m5-shows-detail');
+        const showsGrid = document.querySelector('.m5-shows-grid');
         const detailName = document.getElementById('detailName');
         const detailVenue = document.getElementById('detailVenue');
         const detailDate = document.getElementById('detailDate');
@@ -434,7 +440,7 @@ const fallbackVenueLogo = '/images/logos/m5logo2.webp';
         const venueFilter = document.getElementById('venueFilter');
         const showsEmpty = document.getElementById('showsEmpty');
 
-        if (!dataNode || !listNode || !detailName || !detailVenue || !detailDate || !detailAddress || !detailDirections || !detailShare || !detailVenueLogo || !monthFilter || !venueFilter || !showsEmpty) return;
+        if (!dataNode || !listNode || !detailPanel || !showsGrid || !detailName || !detailVenue || !detailDate || !detailAddress || !detailDirections || !detailShare || !detailVenueLogo || !monthFilter || !venueFilter || !showsEmpty) return;
 
         let shows = [];
         try {
@@ -558,6 +564,18 @@ const fallbackVenueLogo = '/images/logos/m5logo2.webp';
             });
         };
 
+        // On narrow screens the details open right under the selected show instead of in a side column.
+        const narrowScreen = window.matchMedia('(max-width: 980px)');
+        const placeDetail = () => {
+            const activeRow = listNode.querySelector('.m5-show-row.is-active');
+            detailPanel.hidden = narrowScreen.matches && !activeRow;
+            if (narrowScreen.matches && activeRow) {
+                activeRow.after(detailPanel);
+            } else {
+                showsGrid.appendChild(detailPanel);
+            }
+        };
+
         const venueKeyFor = (show) => String(show.venueName || '').trim().toLowerCase();
 
         const renderVenueFilter = (rows) => {
@@ -607,6 +625,7 @@ const fallbackVenueLogo = '/images/logos/m5logo2.webp';
             if (!rows.length) {
                 showsEmpty.hidden = false;
                 clearDetail();
+                placeDetail();
                 return;
             }
             showsEmpty.hidden = true;
@@ -635,13 +654,18 @@ const fallbackVenueLogo = '/images/logos/m5logo2.webp';
                     </div>
                 `;
                 row.addEventListener('click', () => {
+                    const rowTop = row.getBoundingClientRect().top;
                     renderDetail(show);
                     setActiveRow(show.id);
+                    placeDetail();
+                    // Keep the tapped show where it was when details close above it.
+                    window.scrollBy({ top: row.getBoundingClientRect().top - rowTop, behavior: 'instant' });
                 });
                 if (index === 0) row.classList.add('is-active');
                 listNode.appendChild(row);
             });
             renderDetail(rows[0]);
+            placeDetail();
         };
 
         const applyFilter = () => {
@@ -663,6 +687,7 @@ const fallbackVenueLogo = '/images/logos/m5logo2.webp';
         applyFilter();
         monthFilter.addEventListener('change', applyFilter);
         venueFilter.addEventListener('change', applyFilter);
+        narrowScreen.addEventListener('change', placeDetail);
 
         fetch('/api/shows')
             .then((response) => (response.ok ? response.json() : null))

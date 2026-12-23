@@ -4,6 +4,7 @@ import Mach5Header from '../components/Mach5Header.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { getUpcomingShows } from '../lib/shows';
 import { ClientRouter } from 'astro:transitions';
+import SocialMeta from '../components/SocialMeta.astro';
 
 export const prerender = false;
 
@@ -64,6 +65,7 @@ const contactLinks = {
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="shortcut icon" href="/favicon-32.png" />
+        <SocialMeta title="MACH 5 | Full-Throttle Rock Covers" description="High-energy 70s, 80s, 90s and 2000s rock covers in Austin, Texas. See upcoming shows or book the band." path="/" />
         <ClientRouter />
     </head>
     <body class="m5-body">
