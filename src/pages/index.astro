@@ -31,9 +31,9 @@ const showDateFormatter = new Intl.DateTimeFormat('en-US', {
 
 const formatShowDate = (dateTime) => showDateFormatter.format(new Date(dateTime));
 const liveEnergyImages = [
-    { src: '/images/live/lanae-pointing-bw.webp', alt: 'Black and white photo of lead singer Lanae singing and pointing to the crowd' },
-    { src: '/images/live/band-smoke-bw.webp', alt: 'Black and white photo of Mach 5 on stage, with Chuck and Lanae singing through the smoke' },
-    { src: '/images/live/chuck-joe-bw.webp', alt: 'Black and white photo of Chuck and Joe playing side by side' }
+    { src: '/images/live/lanae-kick-bw.webp', alt: 'Black and white photo of Lanae kicking and pointing in front of the Mach 5 logo', position: '50% 41%' },
+    { src: '/images/live/band-and-crowd.webp', alt: 'Mach 5 on stage in front of a crowd, seen from the audience' },
+    { src: '/images/live/lanae-silhouette.webp', alt: 'Lanae in silhouette with her arms out in front of the Mach 5 screen', position: '48% 50%' }
 ];
 
 const whyMach5Intro =
@@ -163,7 +163,7 @@ const contactLinks = {
                         {
                             liveEnergyImages.map((image, imageIndex) => (
                                 <article class="m5-live-card">
-                                    <img src={image.src} alt={image.alt} loading={imageIndex === 0 ? 'eager' : 'lazy'} decoding="async" />
+                                    <img src={image.src} alt={image.alt} style={image.position ? `object-position: ${image.position}` : undefined} loading={imageIndex === 0 ? 'eager' : 'lazy'} decoding="async" />
                                 </article>
                             ))
                         }

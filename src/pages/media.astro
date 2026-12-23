@@ -16,11 +16,11 @@ const youtubeEmbedUrl = (url) => {
 };
 
 const liveImages = [
-    { src: '/images/live/chuck-lasers.webp', alt: 'Chuck playing a guitar solo under laser beams' },
+    { src: '/images/live/chuck-smoke-bw.webp', alt: 'Black and white photo of Chuck playing guitar in the smoke', position: '50% 7%' },
     { src: '/images/live/lanae-singing.webp', alt: 'Lead singer Lanae belting into the microphone' },
-    { src: '/images/live/joe-singing.webp', alt: 'Joe singing and playing bass in blue stage light' },
+    { src: '/images/live/joe-lanae-bw.webp', alt: 'Black and white photo of Lanae singing beside Joe on bass', position: '50% 10%' },
     { src: '/images/live/byrdawg-singing-bw.webp', alt: 'Black and white photo of Byrdawg singing with one arm raised' },
-    { src: '/images/live/randy-sticks-up.webp', alt: 'Randy shouting with his drumsticks crossed overhead' },
+    { src: '/images/live/randy-drums-bw.webp', alt: 'Black and white photo of Randy drumming under the Mach 5 sign', position: '50% 60%' },
     { src: '/images/live/crowd-dance-floor.webp', alt: 'Packed crowd in front of the stage as Mach 5 performs under lasers' }
 ];
 
@@ -90,7 +90,7 @@ const initialAudioTrack = liveAudioRecordings[0] ?? null;
                             liveImages.map((image) => (
                                 <figure class="m5-image-card">
                                     <button class="m5-image-open" type="button" data-full-src={image.src} data-full-alt={image.alt} aria-label={`Expand ${image.alt}`}>
-                                        <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
+                                        <img src={image.src} alt={image.alt} style={image.position ? `object-position: ${image.position}` : undefined} loading="lazy" decoding="async" />
                                     </button>
                                 </figure>
                             ))
@@ -422,7 +422,7 @@ const initialAudioTrack = liveAudioRecordings[0] ?? null;
 
     .m5-lightbox-inner img {
         max-width: 100%;
-        max-height: 100%;
+        max-height: 90vh;
         object-fit: contain;
         border: 1px solid rgb(255 255 255 / 20%);
         box-shadow: 0 16px 40px rgb(0 0 0 / 45%);
