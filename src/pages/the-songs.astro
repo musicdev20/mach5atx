@@ -4,6 +4,7 @@ import Mach5Header from '../components/Mach5Header.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { defaultCoveredArtists } from '../lib/artists';
 import { ClientRouter } from 'astro:transitions';
+import SocialMeta from '../components/SocialMeta.astro';
 
 const sortArtistsByNameAsc = (rows) => [...rows].sort((a, b) => a.name.localeCompare(b.name));
 const artists = sortArtistsByNameAsc(defaultCoveredArtists);
@@ -20,6 +21,7 @@ const artists = sortArtistsByNameAsc(defaultCoveredArtists);
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="shortcut icon" href="/favicon-32.png" />
+        <SocialMeta title="MACH 5 | Artists We Cover" description="From 70s classics through 2000s rock anthems, see who MACH 5 covers live." path="/the-songs/" />
         <ClientRouter />
     </head>
     <body class="m5-artists-body">
