@@ -2,12 +2,14 @@
 import '../styles/globals.css';
 import Mach5Header from '../components/Mach5Header.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { defaultCoveredArtists } from '../lib/artists';
+import { getCoveredArtists } from '../lib/artists';
 import { ClientRouter } from 'astro:transitions';
 import SocialMeta from '../components/SocialMeta.astro';
 
-const sortArtistsByNameAsc = (rows) => [...rows].sort((a, b) => a.name.localeCompare(b.name));
-const artists = sortArtistsByNameAsc(defaultCoveredArtists);
+export const prerender = false;
+
+const artists = (await getCoveredArtists()).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+const songCount = artists.reduce((total, artist) => total + artist.songs.length, 0);
 ---
 
 <!doctype html>
@@ -16,12 +18,12 @@ const artists = sortArtistsByNameAsc(defaultCoveredArtists);
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="description" content="Artists Mach 5 covers live, from 70s classics through 2000s rock anthems." />
-        <title>Mach 5 | Artists We Cover</title>
+        <title>Mach 5 | Songs We Play</title>
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="shortcut icon" href="/favicon-32.png" />
-        <SocialMeta title="MACH 5 | Artists We Cover" description="From 70s classics through 2000s rock anthems, see who MACH 5 covers live." path="/the-songs/" />
+        <SocialMeta title="MACH 5 | Songs We Play" description="From 70s classics through 2000s rock anthems, see what MACH 5 plays live." path="/the-songs" />
         <ClientRouter />
     </head>
     <body class="m5-artists-body">
@@ -30,8 +32,7 @@ const artists = sortArtistsByNameAsc(defaultCoveredArtists);
 
             <main class="m5-shell m5-artists-main">
                 <section class="m5-artists-hero m5-glass-card">
-                    <p class="m5-label">THE SONGS</p>
-                    <h1>ARTISTS WE COVER</h1>
+                    <h1>SONGS WE PLAY</h1>
                     <p class="m5-tagline">
                         <span>LEGENDS<span class="m5-punct">.</span> ANTHEMS<span class="m5-punct">.</span></span>
                         <span class="m5-accent">FULL THROTTLE ROCK</span>
@@ -40,22 +41,18 @@ const artists = sortArtistsByNameAsc(defaultCoveredArtists);
 
                 <section class="m5-artists-section">
                     <div class="m5-artists-toolbar">
-                        <p class="m5-label">ARTISTS WE COVER</p>
-                        <label class="m5-sort-control">
-                            Sort
-                            <select id="artistsSort" aria-label="Sort artists">
-                                <option value="name-asc" selected>Artist Name (A-Z)</option>
-                                <option value="name-desc">Artist Name (Z-A)</option>
-                                <option value="songs-desc">Most Songs</option>
-                                <option value="songs-asc">Fewest Songs</option>
-                            </select>
+                        <label class="m5-song-search">
+                            <span>Find a song or artist</span>
+                            <input id="songSearch" type="search" placeholder="Try Journey or Barracuda" autocomplete="off" />
                         </label>
+                        <p id="songCount" class="m5-song-count" aria-live="polite">{songCount} songs, {artists.length} artists</p>
                     </div>
+                    <p id="songsEmpty" class="m5-songs-empty" hidden>No songs match that search.</p>
                     <div id="artistsGrid" class="m5-artists-grid">
                         {
-                            artists.map((artist, index) => (
-                                <article class="m5-artist-tile" style={`--tile-shift:${(index % 4) * 8}%`}>
-                                    <div class="m5-artist-image" style={artist.imageUrl ? `background-image: linear-gradient(180deg, rgb(12 18 32 / 20%) 0%, rgb(6 10 18 / 80%) 100%), url('${artist.imageUrl}'); background-size: cover; background-position: center;` : undefined} aria-hidden="true"></div>
+                            artists.map((artist) => (
+                                <article class="m5-artist-tile" data-artist={artist.name}>
+                                    <div class="m5-artist-image" aria-hidden="true">{artist.imageUrl && <img src={artist.imageUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />}</div>
                                     <div class="m5-artist-copy">
                                         <h2>{artist.name}</h2>
                                         <ul class="m5-artist-songs">
@@ -72,7 +69,6 @@ const artists = sortArtistsByNameAsc(defaultCoveredArtists);
             </main>
             <SiteFooter />
         </div>
-        <script id="artistsData" type="application/json" set:html={JSON.stringify(artists)}></script>
     </body>
 </html>
 
@@ -137,15 +133,6 @@ const artists = sortArtistsByNameAsc(defaultCoveredArtists);
         background: radial-gradient(95% 70% at 30% 25%, rgb(255 255 255 / 8%) 0%, rgb(255 255 255 / 0%) 65%);
         z-index: -1;
     }
-    .m5-label {
-        margin: 0;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: rgb(230 235 246 / 82%);
-        font-size: 0.8rem;
-        font-weight: 700;
-        font-family: 'Speedrace Local', 'Impact', 'Arial Black', sans-serif;
-    }
     .m5-artists-hero h1 {
         margin: 0;
         font-size: clamp(2.2rem, 1.8rem + 2.8vw, 4rem);
@@ -178,87 +165,96 @@ const artists = sortArtistsByNameAsc(defaultCoveredArtists);
         gap: 0.9rem;
         flex-wrap: wrap;
     }
-    .m5-sort-control {
+    .m5-song-search {
         display: grid;
-        gap: 0.24rem;
-        color: rgb(230 235 246 / 86%);
-        font-size: 0.78rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        gap: 0.35rem;
+        flex: 0 1 420px;
+        min-width: 0;
+        color: rgb(230 235 246 / 92%);
+        font-size: 0.95rem;
         font-weight: 700;
     }
-    .m5-sort-control select {
-        border: 1px solid rgb(255 255 255 / 24%);
-        border-radius: 0.55rem;
+    .m5-song-search input {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid rgb(255 255 255 / 28%);
+        border-radius: 0.7rem;
         background: rgb(10 14 26 / 84%);
         color: #f5f7fb;
-        padding: 0.46rem 0.58rem;
+        padding: 0.7rem 0.85rem;
         font: inherit;
-        text-transform: none;
-        letter-spacing: 0.01em;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+    .m5-song-search input::placeholder {
+        color: rgb(230 235 246 / 60%);
+    }
+    .m5-song-search input:focus-visible {
+        outline: 2px solid rgb(255 78 86 / 80%);
+        outline-offset: 2px;
+    }
+    .m5-song-count,
+    .m5-songs-empty {
+        margin: 0;
+        color: rgb(230 235 246 / 82%);
+        font-size: 0.95rem;
+    }
+    .m5-songs-empty {
+        margin-top: 1rem;
     }
     .m5-artists-grid {
-        margin-top: 0.55rem;
+        margin-top: 1rem;
         display: grid;
         gap: 0.8rem;
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     .m5-artist-tile {
         margin: 0;
-        border-radius: 0.9rem;
         overflow: hidden;
+        border-radius: 0.9rem;
         border: 1px solid rgb(255 255 255 / 14%);
         background: linear-gradient(180deg, rgb(14 18 32 / 92%) 0%, rgb(9 13 24 / 90%) 100%);
         box-shadow: 0 10px 24px rgb(3 5 14 / 32%), inset 0 1px 0 rgb(255 255 255 / 7%);
-        transition: transform 170ms ease, border-color 170ms ease;
     }
-    .m5-artist-tile:hover {
-        transform: translateY(-2px);
-        border-color: rgb(255 255 255 / 34%);
+    .m5-artist-tile[hidden],
+    .m5-artist-songs li[hidden] {
+        display: none;
     }
     .m5-artist-image {
         aspect-ratio: 16 / 10;
-        background:
-            linear-gradient(180deg, rgb(12 18 32 / 12%) 0%, rgb(6 10 18 / 75%) 100%),
-            radial-gradient(130% 130% at calc(20% + var(--tile-shift)) 18%, rgb(255 255 255 / 9%) 0%, rgb(255 255 255 / 0%) 55%),
-            linear-gradient(135deg, #111a30 0%, #090f1c 40%, #060b16 100%);
-        background-size: cover;
-        background-position: center;
+        overflow: hidden;
+        background: #060a14;
+    }
+    /* Artwork comes from other sites; show the band logo when a picture is missing or fails to load. */
+    .m5-artist-image:empty {
+        background: #000 url('/images/logos/m5logo2.webp') center / 86% no-repeat;
+    }
+    .m5-artist-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
     .m5-artist-copy {
-        padding: 0.66rem 0.7rem 0.72rem;
-        display: grid;
-        gap: 0.45rem;
+        padding: 0.75rem 0.8rem 0.9rem;
     }
     .m5-artist-tile h2 {
         margin: 0;
-        font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.08rem);
-        line-height: 1.2;
-        font-weight: 650;
-        color: rgb(245 248 255 / 95%);
+        color: #ff4b56;
+        font-size: 0.95rem;
+        line-height: 1.25;
+        font-weight: 700;
     }
     .m5-artist-songs {
         list-style: none;
-        margin: 0;
+        margin: 0.25rem 0 0;
         padding: 0;
         display: grid;
-        gap: 0.28rem;
-        color: rgb(229 234 246 / 86%);
-        font-size: 0.88rem;
-        line-height: 1.28;
-        max-height: 0;
-        opacity: 0;
-        overflow: hidden;
-        transition: max-height 190ms ease, opacity 190ms ease;
-    }
-    .m5-artist-tile:hover .m5-artist-songs,
-    .m5-artist-tile:focus-within .m5-artist-songs {
-        max-height: 9.4rem;
-        opacity: 1;
-    }
-    .m5-artist-songs li::before {
-        content: '• ';
-        color: rgb(225 6 0 / 84%);
+        gap: 0.2rem;
+        color: #f5f7fb;
+        font-size: 1.08rem;
+        font-weight: 600;
+        line-height: 1.3;
     }
     .m5-artists-footer {
         margin: 1.2rem 0 0;
@@ -280,15 +276,18 @@ const artists = sortArtistsByNameAsc(defaultCoveredArtists);
             margin-top: 0.7rem;
         }
         .m5-artists-hero {
-            min-height: 220px;
+            min-height: 170px;
             padding: 1rem;
+        }
+        .m5-song-search {
+            flex-basis: 100%;
         }
         .m5-artists-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.9rem;
+            gap: 0.8rem;
         }
-        .m5-artist-copy {
-            padding: 0.68rem 0.65rem 0.74rem;
+        .m5-artist-songs {
+            font-size: 1rem;
         }
         .m5-artists-footer {
             margin-top: 1.3rem;
@@ -297,95 +296,43 @@ const artists = sortArtistsByNameAsc(defaultCoveredArtists);
     }
 </style>
 
-<script is:inline>
+<script is:inline data-astro-rerun>
     (() => {
-        const grid = document.getElementById('artistsGrid');
-        const dataNode = document.getElementById('artistsData');
-        const sortSelect = document.getElementById('artistsSort');
-        if (!grid || !dataNode || !sortSelect) return;
+        const search = document.getElementById('songSearch');
+        const count = document.getElementById('songCount');
+        const empty = document.getElementById('songsEmpty');
+        const tiles = Array.from(document.querySelectorAll('.m5-artist-tile'));
+        if (!search || !count || !empty || !tiles.length) return;
 
-        let artists = [];
-        try {
-            artists = JSON.parse(dataNode.textContent || '[]');
-        } catch {
-            artists = [];
-        }
-
-        const escapeHtml = (value) =>
+        // Ignore case, accents, spaces and punctuation, so "acdc" finds AC/DC and "dont stop" finds Don't Stop Believin'.
+        const simplify = (value) =>
             String(value)
-                .replaceAll('&', '&amp;')
-                .replaceAll('<', '&lt;')
-                .replaceAll('>', '&gt;')
-                .replaceAll('"', '&quot;')
-                .replaceAll("'", '&#39;');
+                .normalize('NFD')
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, '');
+        const plural = (total, word) => `${total} ${word}${total === 1 ? '' : 's'}`;
 
-        const tileBackground = (artist, index) => {
-            if (artist.imageUrl && String(artist.imageUrl).trim().length > 0) {
-                return {
-                    tileStyle: '',
-                    imageStyle: `background-image: linear-gradient(180deg, rgb(12 18 32 / 20%) 0%, rgb(6 10 18 / 80%) 100%), url('${escapeHtml(artist.imageUrl)}'); background-size: cover; background-position: center;`
-                };
-            }
-            return {
-                tileStyle: `--tile-shift:${(index % 4) * 8}%`,
-                imageStyle: ''
-            };
-        };
-
-        const renderArtists = (rows) => {
-            grid.innerHTML = rows
-                .map((artist, index) => {
-                    const style = tileBackground(artist, index);
-                    return `
-                    <article class="m5-artist-tile" style="${style.tileStyle}">
-                        <div class="m5-artist-image" style="${style.imageStyle}" aria-hidden="true"></div>
-                        <div class="m5-artist-copy">
-                            <h2>${escapeHtml(artist.name)}</h2>
-                            <ul class="m5-artist-songs">
-                                ${(artist.songs || []).map((song) => `<li>${escapeHtml(song)}</li>`).join('')}
-                            </ul>
-                        </div>
-                    </article>
-                `;
-                })
-                .join('');
-        };
-
-        const collator = new Intl.Collator('en', { sensitivity: 'base' });
-        const sortArtists = (rows, mode) => {
-            const list = Array.isArray(rows) ? [...rows] : [];
-            if (mode === 'name-desc') {
-                return list.sort((a, b) => collator.compare(String(b?.name ?? ''), String(a?.name ?? '')));
-            }
-            if (mode === 'songs-desc') {
-                return list.sort((a, b) => (Array.isArray(b?.songs) ? b.songs.length : 0) - (Array.isArray(a?.songs) ? a.songs.length : 0));
-            }
-            if (mode === 'songs-asc') {
-                return list.sort((a, b) => (Array.isArray(a?.songs) ? a.songs.length : 0) - (Array.isArray(b?.songs) ? b.songs.length : 0));
-            }
-            return list.sort((a, b) => collator.compare(String(a?.name ?? ''), String(b?.name ?? '')));
-        };
-
-        let currentRows = Array.isArray(artists) ? artists : [];
-        const applySortAndRender = () => {
-            renderArtists(sortArtists(currentRows, sortSelect.value));
-        };
-
-        sortSelect.addEventListener('change', applySortAndRender);
-
-        if (currentRows.length) {
-            applySortAndRender();
-        }
-
-        fetch('/api/artists')
-            .then((response) => (response.ok ? response.json() : null))
-            .then((payload) => {
-                if (!payload || !Array.isArray(payload.artists) || !payload.artists.length) return;
-                currentRows = payload.artists;
-                applySortAndRender();
-            })
-            .catch(() => {
-                // Keep fallback list.
+        const applySearch = () => {
+            const query = simplify(search.value);
+            let artistTotal = 0;
+            let songTotal = 0;
+            tiles.forEach((tile) => {
+                const artistMatches = simplify(tile.dataset.artist).includes(query);
+                let visibleSongs = 0;
+                tile.querySelectorAll('.m5-artist-songs li').forEach((song) => {
+                    const visible = artistMatches || simplify(song.textContent).includes(query);
+                    song.hidden = !visible;
+                    if (visible) visibleSongs += 1;
+                });
+                tile.hidden = visibleSongs === 0;
+                if (visibleSongs) artistTotal += 1;
+                songTotal += visibleSongs;
             });
+            count.textContent = `${plural(songTotal, 'song')}, ${plural(artistTotal, 'artist')}`;
+            empty.hidden = songTotal > 0;
+        };
+
+        search.addEventListener('input', applySearch);
+        applySearch();
     })();
 </script>
