@@ -41,12 +41,34 @@ const members = [
         role: 'Drums',
         image: '/images/bio/randybio.webp',
         bio: 'The man who needs no introduction, Bam is the heartbeat of MACH 5 and a staple of the Austin music scene for over two decades. From top bands like LC Rocks and Rock Hard to MACH 5, his power and precision drive every set.'
-    },
+    }
+];
+
+const productionCrew = [
     {
         name: 'Todd Leach',
-        role: 'Full-Time Sound Engineer',
+        role: 'Sound Engineer',
         image: '/images/bio/toddbio.svg',
         bio: 'Todd brings years of experience as a front-of-house technician and all-around sound engineering wizard. He has honed his craft by mixing for dozens of the top bands across the Greater Austin area. He brings his expertise and sound engineering sorcery to the Mach 5 team.'
+    },
+    {
+        name: 'Mike Turner',
+        role: 'Lighting Director',
+        image: '/images/bio/mikebio.webp',
+        bio: 'Mike makes sure a MACH 5 show looks as big as it sounds. As the band\'s lighting director, he works the console behind the scenes, matching color, movement, and mood to the music so every big chorus hits your eyes as hard as your ears.'
+    }
+];
+
+const sections = [
+    {
+        title: 'Meet the Band',
+        subtitle: 'High-octane musicianship. Big hooks. Tight transitions.',
+        people: members
+    },
+    {
+        title: 'Production Crew',
+        subtitle: 'The sound and lights behind every show.',
+        people: productionCrew
     }
 ];
 ---
@@ -86,26 +108,30 @@ const members = [
                     </section>
                 </header>
 
-                <section class="m5-section">
-                    <h2>Meet the Band</h2>
-                    <p class="m5-band-sub">High-octane musicianship. Big hooks. Tight transitions.</p>
-                    <div class="m5-member-grid">
-                        {
-                            members.map((member) => (
-                                <article class="m5-member-card m5-card">
-                                    <figure>
-                                        <img src={member.image} alt={member.name} loading="lazy" decoding="async" />
-                                    </figure>
-                                    <div class="m5-member-copy">
-                                        <h3>{member.name}</h3>
-                                        <p class="m5-member-role">{member.role}</p>
-                                        <p>{member.bio}</p>
-                                    </div>
-                                </article>
-                            ))
-                        }
-                    </div>
-                </section>
+                {
+                    sections.map((section) => (
+                        <section class="m5-section">
+                            <h2>{section.title}</h2>
+                            <p class="m5-band-sub">{section.subtitle}</p>
+                            <div class="m5-member-grid">
+                                {
+                                    section.people.map((member) => (
+                                        <article class="m5-member-card m5-card">
+                                            <figure>
+                                                <img src={member.image} alt={member.name} loading="lazy" decoding="async" />
+                                            </figure>
+                                            <div class="m5-member-copy">
+                                                <h3>{member.name}</h3>
+                                                <p class="m5-member-role">{member.role}</p>
+                                                <p>{member.bio}</p>
+                                            </div>
+                                        </article>
+                                    ))
+                                }
+                            </div>
+                        </section>
+                    ))
+                }
             </div>
             <SiteFooter />
         </div>
