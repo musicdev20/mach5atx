@@ -16,12 +16,15 @@ const youtubeEmbedUrl = (url) => {
 };
 
 const liveImages = [
-    { src: '/images/live/bandlive1.jpg', alt: 'Mach 5 performing live under stage lighting' },
-    { src: '/images/live/crowd.jpg', alt: 'Crowd reacting to a Mach 5 performance' },
-    { src: '/images/live/randylive1.jpg', alt: 'Drummer performing live for Mach 5' },
-    { src: '/images/live/lanae1.webp', alt: 'Lead singer performing on stage' },
-    { src: '/images/live/chucklive1.jpg', alt: 'Guitarist performing live set' },
-    { src: '/images/live/joelive1.jpg', alt: 'Bassist performing live on stage' }
+    { src: '/images/live/chuck-smoke-bw.webp', alt: 'Black and white photo of Chuck playing guitar in the smoke', position: '50% 7%' },
+    { src: '/images/live/lanae-singing.webp', alt: 'Lead singer Lanae belting into the microphone' },
+    { src: '/images/live/byrdawg-singing-bw.webp', alt: 'Black and white photo of Byrdawg belting into the microphone', position: '50% 45%' },
+    { src: '/images/live/byrdawg-keys-bw.webp', alt: 'Black and white photo of Byrdawg playing keyboards with Randy drumming behind him', position: '50% 35%' },
+    { src: '/images/live/randy-pointing-bw.webp', alt: 'Black and white photo of Randy pointing at the camera from behind his drums', position: '50% 8%' },
+    { src: '/images/live/joe-pointing-bw.webp', alt: 'Black and white photo of Joe in a cowboy hat and sunglasses, pointing at the camera with his bass', position: '50% 21%' },
+    { src: '/images/live/crowd-fists-up.webp', alt: 'Fans with fists in the air in front of the stage as Joe grins and plays bass', position: '50% 5%' },
+    { src: '/images/live/crowd-from-stage-bw.webp', alt: 'Black and white view from the stage past Chuck and his guitar to the cheering crowd', position: '50% 0%' },
+    { src: '/images/live/crowd-hands-up.webp', alt: 'Fans on the dance floor with their hands in the air', position: '50% 50%' }
 ];
 
 const liveAudioRecordings = await getLiveAudioRecordings();
@@ -90,7 +93,7 @@ const initialAudioTrack = liveAudioRecordings[0] ?? null;
                             liveImages.map((image) => (
                                 <figure class="m5-image-card">
                                     <button class="m5-image-open" type="button" data-full-src={image.src} data-full-alt={image.alt} aria-label={`Expand ${image.alt}`}>
-                                        <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
+                                        <img src={image.src} alt={image.alt} style={image.position ? `object-position: ${image.position}` : undefined} loading="lazy" decoding="async" />
                                     </button>
                                 </figure>
                             ))
@@ -422,7 +425,7 @@ const initialAudioTrack = liveAudioRecordings[0] ?? null;
 
     .m5-lightbox-inner img {
         max-width: 100%;
-        max-height: 100%;
+        max-height: 90vh;
         object-fit: contain;
         border: 1px solid rgb(255 255 255 / 20%);
         box-shadow: 0 16px 40px rgb(0 0 0 / 45%);

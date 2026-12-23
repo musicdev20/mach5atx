@@ -31,9 +31,9 @@ const showDateFormatter = new Intl.DateTimeFormat('en-US', {
 
 const formatShowDate = (dateTime) => showDateFormatter.format(new Date(dateTime));
 const liveEnergyImages = [
-    { src: '/images/live/lanae1.webp', alt: 'Lead singer performing live on stage' },
-    { src: '/images/live/joechuck1.webp', alt: 'Two guitarists performing together on stage' },
-    { src: '/images/live/randylive1.jpg', alt: 'Drummer performing live behind a full kit' }
+    { src: '/images/live/chuck-solo-bw.webp', alt: 'Black and white photo of Chuck leaning back during a guitar solo', position: '50% 28%' },
+    { src: '/images/live/band-and-crowd.webp', alt: 'Mach 5 on stage in front of a crowd, seen from the audience' },
+    { src: '/images/live/lanae-silhouette.webp', alt: 'Lanae in silhouette with her arms out in front of the Mach 5 screen', position: '48% 50%' }
 ];
 
 const whyMach5Intro =
@@ -163,7 +163,7 @@ const contactLinks = {
                         {
                             liveEnergyImages.map((image, imageIndex) => (
                                 <article class="m5-live-card">
-                                    <img src={image.src} alt={image.alt} loading={imageIndex === 0 ? 'eager' : 'lazy'} decoding="async" />
+                                    <img src={image.src} alt={image.alt} style={image.position ? `object-position: ${image.position}` : undefined} loading={imageIndex === 0 ? 'eager' : 'lazy'} decoding="async" />
                                 </article>
                             ))
                         }
